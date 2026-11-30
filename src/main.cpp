@@ -1,9 +1,14 @@
+#include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <filesystem>
 #include <string>
+
+#ifdef _WIN32
+#include <process.h>
+#else
 #include <unistd.h>
-#include <sys/types.h>
-#include <pwd.h>
+#endif
 
 #include "ftxui/component/captured_mouse.hpp"      // for ftxui
 #include "ftxui/component/component.hpp"           // for Menu
@@ -16,21 +21,18 @@
 #include "modules/menu_items.hpp"
 #include "connection_menu.hpp"
 #include "connection_editor.hpp"
+#include "home_directory.hpp"
 
 
 int main(int argc, char *argv[]) {
-	
-
-	// TODO: Put this stuff in seperate class that returns a YAML::Node or false
-	const char *homedir;
-
-	if ((homedir = getenv("HOME")) == NULL) {
-		homedir = getpwuid(getuid())->pw_dir;
+	const auto home = home_directory();
+	if (!home) {
+		std::cerr << "Could not determine the home directory.\n";
+		return EXIT_FAILURE;
 	}
 
 	// later we add a command line argument here
-	std::string home(homedir);
-	std::string name = home + "/.scm.yaml";
+	std::string name = *home + "/.scm.yaml";
 	std::string title = "SSH Connection Manager";
 	std::string searchQuery = "";
 
@@ -163,7 +165,12 @@ int main(int argc, char *argv[]) {
 	std::vector<char*> argv_ssh;
 	for (auto& argument : arguments) argv_ssh.push_back(argument.data());
 	argv_ssh.push_back(nullptr);
+#ifdef _WIN32
+	const auto status = _spawnvp(_P_WAIT, "ssh", argv_ssh.data());
+	if (status != -1) return static_cast<int>(status);
+#else
 	execvp("ssh", argv_ssh.data());
+#endif
 	std::perror("Could not start ssh");
 	return EXIT_FAILURE;
 }

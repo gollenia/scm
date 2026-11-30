@@ -2,7 +2,7 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 cmake_minimum_required (VERSION 3.5)
 
-project(scm LANGUAGES CXX VERSION 0.0.4)
+project(scm LANGUAGES CXX VERSION 0.5.1)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -36,7 +36,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(yaml-cpp)
 FetchContent_MakeAvailable(ftxui)
 
-add_executable(scm src/main.cpp)
+add_executable(scm src/main.cpp src/home_directory.cpp)
 
 target_link_libraries(scm
   PRIVATE ftxui::screen

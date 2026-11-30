@@ -86,7 +86,12 @@ Saving or deleting rewrites `~/.scm.yaml`: YAML comments and formatting are not 
 
 ## Changelog
 
-### Unreleased
+### 0.5.1
+
+- Fix Windows builds by using platform-specific home-directory lookup and SSH process launch.
+- Report an error when the home directory cannot be determined.
+
+### 0.5.0
 
 - Add connection creation, editing, and deletion with confirmation.
 - Support optional connection colors.
