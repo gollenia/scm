@@ -2,16 +2,13 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cstdio>
 #include <functional>
 #include <string>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <vector>
 
 #include "ftxui/component/component.hpp"
 #include "ftxui/dom/elements.hpp"
 #include "yaml-cpp/yaml.h"
+#include "modules/menu_item.hpp"
 
 class ConnectionEditor {
  public:
@@ -150,25 +147,7 @@ class ConnectionEditor {
     else entry[key] = value;
   }
 
-  bool write_file(const std::string& data) {
-    std::string temp = path_ + ".tmp.XXXXXX";
-    std::vector<char> name(temp.begin(), temp.end());
-    name.push_back('\0');
-    int fd = mkstemp(name.data());
-    if (fd < 0) { error_ = "Could not create temporary configuration file."; return false; }
-    struct stat existing;
-    if (stat(path_.c_str(), &existing) == 0 && fchmod(fd, existing.st_mode & 0777) != 0) {
-      close(fd); unlink(name.data()); error_ = "Could not set configuration permissions."; return false;
-    }
-    FILE* file = fdopen(fd, "w");
-    if (!file) { close(fd); unlink(name.data()); error_ = "Could not open temporary file."; return false; }
-    bool ok = fwrite(data.data(), 1, data.size(), file) == data.size();
-    if (fclose(file) != 0) ok = false;
-    if (!ok || rename(name.data(), path_.c_str()) != 0) {
-      unlink(name.data()); error_ = "Could not write configuration file."; return false;
-    }
-    return true;
-  }
+  bool write_file(const std::string& data);
 
   YAML::Node& config_;
   std::string path_;

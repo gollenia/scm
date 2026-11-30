@@ -36,7 +36,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(yaml-cpp)
 FetchContent_MakeAvailable(ftxui)
 
-add_executable(scm src/main.cpp src/home_directory.cpp)
+add_executable(scm src/main.cpp src/home_directory.cpp src/connection_editor.cpp)
 
 target_link_libraries(scm
   PRIVATE ftxui::screen
